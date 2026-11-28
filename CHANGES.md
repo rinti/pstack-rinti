@@ -2,6 +2,23 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. The Cursor-to-Claude rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 0.1.48 - merge pstack-claude 8ac3143
+
+Users get these changes from pstack-claude. On Pi, a `pi agent host: orca` line in the sheet runs each agent as an interactive `pi` in its own tab of the session's Orca workspace, when the session runs in an Orca terminal, so you can watch the agent and type into it. With `pi agent host: t3`, a message that T3 Code queues or starts as a new turn now reaches the agent's thread once instead of being sent again as a resume, and a resumed session cancels an agent whose launching Pi exited while `delegate_task` was in flight. With `pi agent host: hc`, `/pstack-agents` on Windows reports an agent as finished when its run ends, stopping an hc agent there runs `hc kill`, and a resumed session ends an agent whose launching pi's pid now belongs to another process. On OMP, pstack reads its skills through `skill://` URLs, so a restricted `~/.omp` no longer makes every skill read ask for approval or fail in a headless subagent. On Antigravity, the todolist maps to `update_steps`, with the `todo.md` checklist kept beside it for the verbatim playbook steps and skip lines. On Codex, `codex-tools.md` says that session pickup, `eval`, and `automate-me` read Codex's own rollouts, and it puts the Autopilot program store under the Git common directory. Skill text from upstream does not change in this release.
+
+This release merges pstack-claude through `8ac3143`, his releases 0.9.159 and 0.9.160:
+
+- `241422b` Pi: finish hc agents on Windows (#565), taken whole.
+- `9246a68` Map the Antigravity todolist to update_steps (#575), taken whole.
+- `6d25df6` Release 0.9.159 (#576), taken except its version numbers and its `CHANGES.md` heading.
+- `b15f9d8` Read pstack skills through skill:// URLs on OMP (#572), taken whole.
+- `917e265` Pi: take a queued or started T3 steer once, and cancel a T3 launch Pi left unanswered (#566), taken whole.
+- `3ff0cac` Map Codex transcript lookup and the Autopilot program store in codex-tools.md (#538), taken whole.
+- `3f92b29` Pi: run agents in Orca terminal tabs with a pi agent host: orca sheet line (#571), taken whole.
+- `8ac3143` Release 0.9.160 (#580), taken except its version numbers and its `CHANGES.md` heading.
+
+Every manifest keeps this fork's `0.1.x` version, and this entry stands in for his `0.9.159` and `0.9.160` headings. The merge conflicted only in the version line of the eleven manifests and `VERSION`, and in `CHANGES.md`. This fork's side stood in each. His commits change only port machinery and the runtime mappings under `poteto-mode/references/`, not `tools/substitutions.json`, `tools/forks.json`, or any forked skill file, so every rule and fork entry of this fork's stands. His `tools/upstream.json` pin is still `ca782ed`. This fork's `b7b93c3` is newer and stood through the merge, and it already equals upstream's newest commit, so this release runs no upstream sync. `bun tools/sync.mjs pstack b7b93c3 --dry-run` reports 459 unchanged, 57 forked and untouched, 38 excluded, and nothing updated, merged, or conflicted.
+
 ## 0.1.47 - merge pstack-claude 1ab6b82, sync to upstream b7b93c3 (v0.15.48)
 
 Users get these changes from pstack-claude. `watch-pr` reports a merge conflict (exit 2) at once when GitHub marks the current head as conflicting and has reported no checks for it, in the default watch, `--queued-stack`, and `--status-only`. Before, it waited for checks that would never run. A status read now retries when either merge field changes between its two reads, except a field whose first value was unknown. On Pi, a `pi agent host: t3` line in the sheet runs each agent without a worktree as a T3 Code child thread when the session runs inside T3 Code. Worktree agents, `readonly: true` agents, and agents at the depth limit stay local processes. Outside T3 Code the line has no effect. With `pi agent host: hc`, a resumed session now ends an agent whose launching pi died before its pid was recorded. On Codex, skills pass `model` and `reasoning_effort` to `spawn_agent` only when its exposed schema has each field, and the Reasoning effort paragraph of every skill now says so. `codex-tools.md` maps `wait_agent` and `interrupt_agent` semantics, and it says how to save a resume checkpoint under the `workspace-write` sandbox. The repo also gets a gitleaks secret scan in CI and in the pre-commit hooks. Skill text from upstream does not change in this release.
