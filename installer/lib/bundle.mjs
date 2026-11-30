@@ -1,4 +1,4 @@
-import { cpSync, existsSync, lstatSync, mkdirSync, renameSync, rmSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, renameSync, rmSync, unlinkSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -47,5 +47,17 @@ export function stagePlugin(source, dest) {
   } finally {
     rmSync(fresh, { recursive: true, force: true });
   }
-  rmSync(old, { recursive: true, force: true });
+  removeEntry(old);
+}
+
+// Node 24.10's rmSync leaves a dangling symlink in place, even with force.
+function removeEntry(path) {
+  let stat;
+  try {
+    stat = lstatSync(path);
+  } catch {
+    return;
+  }
+  if (stat.isSymbolicLink()) unlinkSync(path);
+  else rmSync(path, { recursive: true, force: true });
 }
