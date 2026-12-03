@@ -10,7 +10,7 @@ For concurrency bugs and invariants that tests cannot reach, `/create-formal-ver
 
 ## Built for Claude Code
 
-This port translates upstream's Cursor skills for Claude Code before installation. [Upstream's Claude Code install](https://github.com/cursor/plugins/tree/398a438/harness/pstack/claude-code) asks agents to translate Cursor names at runtime, using extra tokens and relying on them to apply the mapping correctly. This port also adds a SessionStart hook that routes tasks to `poteto-mode`.
+This port translates upstream's Cursor skills for Claude Code before installation. [Upstream's Claude Code install](https://github.com/cursor/plugins/tree/4d76584/harness/pstack/claude-code) asks agents to translate Cursor names at runtime, using extra tokens and relying on them to apply the mapping correctly. This port also adds a SessionStart hook that routes tasks to `poteto-mode`.
 
 ## Install
 
@@ -238,8 +238,8 @@ Or, from a clone: `node installer/bin/open-pstack.mjs --only agy`.
 Run in your terminal:
 
 ```shell
-git clone https://github.com/michael-denyer/pstack-claude
-cd pstack-claude
+git clone https://github.com/rinti/pstack-rinti
+cd pstack-rinti
 mkdir -p "${VIBE_HOME:-$HOME/.vibe}/plugins"
 cp -R plugins/pstack "${VIBE_HOME:-$HOME/.vibe}/plugins/pstack"
 cp plugins/pstack/vibe/plugin.json "${VIBE_HOME:-$HOME/.vibe}/plugins/pstack/plugin.json"
@@ -248,9 +248,9 @@ cp -R plugins/pstack/vibe/ai.mistral.vibe "${VIBE_HOME:-$HOME/.vibe}/plugins/pst
 
 Vibe's native plugin format needs its manifest at the plugin root, so the two `vibe/` lines copy the Vibe build over the shared tree. The plugin then registers each skill as `pstack:<name>`, adds the poteto-mode mandate at session start, and loads the four bundled agents as subagent configurations. See the [Vibe mapping](plugins/pstack/skills/poteto-mode/references/vibe-tools.md).
 
-Vibe keeps its plugins under `$VIBE_HOME/plugins` when `VIBE_HOME` is set, and under `~/.vibe/plugins` otherwise. Set `VIBE_HOME` to an absolute path or one that starts with `~/`. The pstack installer and session-start hook ignore any other relative value, and the installer prints a warning when it does. To update, run `git pull`, then move `${VIBE_HOME:-$HOME/.vibe}/plugins/pstack` to an unused path outside that `plugins/` folder before repeating the three copy lines, because `cp -R` into the existing directory nests a second copy inside it and Vibe keeps loading the old files. Or run `npx open-pstack --only vibe`, which stages a fresh copy. Run `/reload-plugins` in a session to pick up the change.
+Vibe keeps its plugins under `$VIBE_HOME/plugins` when `VIBE_HOME` is set, and under `~/.vibe/plugins` otherwise. Set `VIBE_HOME` to an absolute path or one that starts with `~/`. The pstack installer and session-start hook ignore any other relative value, and the installer prints a warning when it does. To update, run `git pull`, then move `${VIBE_HOME:-$HOME/.vibe}/plugins/pstack` to an unused path outside that `plugins/` folder before repeating the three copy lines, because `cp -R` into the existing directory nests a second copy inside it and Vibe keeps loading the old files. Or run `node installer/bin/open-pstack.mjs --only vibe` from the clone, which stages a fresh copy. Run `/reload-plugins` in a session to pick up the change.
 
-Or, without a clone: `npx open-pstack --only vibe`.
+Or, from a clone: `node installer/bin/open-pstack.mjs --only vibe`.
 
 </details>
 
