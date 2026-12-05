@@ -110,6 +110,7 @@ Affected skill entry points point here. Most skills need only the tables above. 
 | `why` | List MCP servers from the tools Codex exposes to the session, not from `.mcp.json` or `claude mcp list`. |
 | `figure-it-out` | Read each principle skill it names through the principle-leaf row in Tool actions, since Codex does not list principle leaves. |
 | `typescript-best-practices` | Read each principle skill it names through the principle-leaf row in Tool actions, since Codex does not list principle leaves. |
+| `no-prose` | Read each principle skill it names through the principle-leaf row in Tool actions, since Codex does not list principle leaves. |
 
 ## Vendored scripts
 

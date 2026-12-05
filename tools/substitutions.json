@@ -373,6 +373,11 @@
       "rationale": "personal skills directory"
     },
     {
+      "pattern": "`.cursor/rules/**`",
+      "replacement": "`.claude/rules/**`",
+      "rationale": "Cursor's project rules directory; Claude Code loads project rules from .claude/rules/, including path-scoped ones, so no-prose's inventory names that tree. Matches only the globbed form so a sentence about .mdc or alwaysApply rules still hits the .cursor/ denylist entry"
+    },
+    {
       "pattern": "`~/.cursor/projects/*/`",
       "replacement": "`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/`",
       "rationale": "Claude Code keeps every project's transcripts under ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/"

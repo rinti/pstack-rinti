@@ -29,6 +29,7 @@ pstack-rinti is a fork of [michael-denyer/pstack-claude](https://github.com/mich
 | `plugins/pstack/skills/statechart/` (v0.15.30 addition) | [cursor/plugins/pstack @ eb4db2b](https://github.com/cursor/plugins/tree/eb4db2b/pstack) | (c) 2026 Lauren Tan | MIT | [LICENSE](LICENSE) |
 | `plugins/pstack/skills/ketchup-video/` (v0.15.32 addition) | [cursor/plugins/pstack @ 3c0fdb4](https://github.com/cursor/plugins/tree/3c0fdb4/pstack) | (c) 2026 Lauren Tan | MIT | [LICENSE](LICENSE) |
 | `plugins/pstack/skills/reframe/` (v0.15.47 addition) | [cursor/plugins/pstack @ 2dd5c0c](https://github.com/cursor/plugins/tree/2dd5c0c/pstack) | (c) 2026 Lauren Tan | MIT | [LICENSE](LICENSE) |
+| `plugins/pstack/skills/no-prose/` (v0.15.51 addition) | [cursor/plugins/pstack @ aa9d1df](https://github.com/cursor/plugins/tree/aa9d1df/pstack) | (c) 2026 Lauren Tan | MIT | [LICENSE](LICENSE) |
 
 ## What changed in the port
 
