@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import { which } from "../installer/lib/detect.mjs";
 import { execute } from "../installer/lib/steps.mjs";
 import { HARNESSES } from "../installer/lib/harnesses.mjs";
+import { validateSkillsTree } from "../tools/validate-skills.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const cli = join(repoRoot, "installer/bin/open-pstack.mjs");
@@ -156,7 +157,12 @@ describe("registry matches the README recipes", () => {
 // CLI end to end -----------------------------------------------------------
 
 const onWindows = process.platform === "win32";
-const run = (name, fn) => test(name, fn, 30000);
+// The Windows CI runner stalls now and then. In ci.yml runs 47249450249 to
+// 47350891114, the --yes test passed in 6.8 to 21.1 s and twice hit the old 30 s
+// limit, and tests that start no harness stub slowed in the same jobs (#663).
+// Five tests start stubs, so if all of them hang, 5 x 90 s still ends inside the
+// job's 10-minute timeout, with bun's summary printed.
+const run = (name, fn) => test(name, fn, onWindows ? 90000 : 30000);
 
 describe("detection", () => {
   test("on win32 a .cmd shim wins over the extensionless sh shim", () => {
@@ -557,6 +563,55 @@ describe("open-pstack CLI", () => {
     });
     expect(r.stdout.split(" ")[0]).toBe("100755");
   });
+
+  // npm pack runs prepack, which stages the plugin and the repository's notices
+  // into installer/. A relative link in a shipped Markdown file must land on a
+  // file the tarball carries, so NOTICE.md's links to other repository files
+  // point at the release's tag instead. The staged copies are removed after, or
+  // the CLI tests in later runs would load installer/plugin instead of the source.
+  test("every local Markdown link in the npm tarball resolves inside it", () => {
+    const installer = join(repoRoot, "installer");
+    const tarball = mkdtempSync(join(tmpdir(), "open-pstack-tarball-"));
+    try {
+      const pack = onWindows
+        ? spawnSync("npm pack --dry-run --json --ignore-scripts=false", { cwd: installer, encoding: "utf8", shell: true })
+        : spawnSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts=false"], { cwd: installer, encoding: "utf8" });
+      expect({ status: pack.status, err: pack.status === 0 ? "" : (pack.error?.message ?? pack.stderr) }).toEqual({ status: 0, err: "" });
+      const [{ version, files }] = JSON.parse(pack.stdout);
+      for (const { path } of files) {
+        mkdirSync(dirname(join(tarball, path)), { recursive: true });
+        cpSync(join(installer, path), join(tarball, path));
+      }
+      let problems = null;
+      try {
+        validateSkillsTree(tarball);
+      } catch (error) {
+        problems = error.message;
+      }
+      expect(problems).toBeNull();
+      const { repository } = JSON.parse(readFileSync(join(installer, "package.json"), "utf8"));
+      const repoUrl = repository.url.replace(/^git\+/, "").replace(/\.git$/, "");
+      expect(repoUrl).toMatch(/^https:\/\/github\.com\/[^/]+\/[^/]+$/);
+      expect(readFileSync(join(tarball, "NOTICE.md"), "utf8")).toContain(`](${repoUrl}/blob/v${version}/CHANGES.md)`);
+      // Code spans are not links, so the link rewrite leaves them. They name
+      // repository paths, including ones outside plugin/, and the staged copy
+      // says so on its first line. The repository's own notices stay as written.
+      const pathNote = `Backticked paths are repository paths at [this release](${repoUrl}/tree/v${version}). This package holds \`plugins/pstack/\` as \`plugin/\`.`;
+      const notice = readFileSync(join(tarball, "NOTICE.md"), "utf8");
+      const skillsNotice = readFileSync(join(tarball, "NOTICE-skills.md"), "utf8");
+      expect(notice.startsWith(`${pathNote}\n`)).toBe(true);
+      expect(skillsNotice.startsWith(`${pathNote}\n`)).toBe(true);
+      expect(notice).toContain("`plugins/pstack/.codex-plugin/plugin.json`");
+      expect(notice).toContain("`.agents/plugins/marketplace.json`");
+      expect(skillsNotice).toContain("`tools/forks.json`");
+      expect(readFileSync(join(repoRoot, "NOTICE.md"), "utf8").includes(pathNote)).toBe(false);
+      expect(readFileSync(join(repoRoot, "NOTICE-skills.md"), "utf8").includes(pathNote)).toBe(false);
+    } finally {
+      rmSync(tarball, { recursive: true, force: true });
+      for (const staged of ["plugin", "LICENSE", "LICENSE-cursor-team-kit", "LICENSE-thermos", "NOTICE.md", "NOTICE-skills.md"])
+        rmSync(join(installer, staged), { recursive: true, force: true });
+    }
+  }, 60000);
 
   run("--version prints the repo version", () => {
     const version = readFileSync(join(repoRoot, "VERSION"), "utf8").trim();
