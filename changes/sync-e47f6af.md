@@ -1,5 +1,0 @@
-Nothing changes for users in this release. Skill text, hooks, and installers are the same as in 0.1.57.
-
-This release merges nothing from pstack-claude. He has no commit after `5573a13`, which 0.1.57 merged.
-
-The upstream pin moves from `dc596cc` to `e47f6af`, still v0.15.51. The range has seven commits, and none touches `pstack/`. `24a2951` fills in the capabilities of 68 hosted MCP third-party plugins, `1a244ec` adds the Relay plugin, `8cf7f13` adds the Pylon plugin, and the other four merge them. No component of this port carries upstream's third-party plugins. Measured with `bun tools/sync.mjs pstack e47f6af`: 545 files unchanged, 60 forked and untouched, 38 excluded, and nothing updated, merged, or conflicted. No denylist token was hit, and the sync needed no substitution rule or `tools/forks.json` change. This fork's own forks are untouched, and the `pstack` forked total stays 2,301 lines in 60 files. The upstream pin in `docs/reference.md` and the upstream Claude Code install link in `README.md` now name `e47f6af`. The sync read a local shallow fetch of the pinned and target commits through `PSTACK_UPSTREAM_CLONE`, as in 0.1.57.
