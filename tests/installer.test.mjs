@@ -92,8 +92,8 @@ describe("registry matches the README recipes", () => {
       { kind: "run", argv: ["agy", "plugin", "install", AGY_PLUGIN_DIR] },
     ]);
     const agyLines = sections["Antigravity (agy)"];
-    expect(agyLines).toContain("npx open-pstack --only agy");
-    expect(agyLines).toContain("node installer/bin/open-pstack.mjs --only agy");
+    // pstack-rinti: npm's open-pstack installs pstack-claude, so this fork's README runs the installer from its own clone.
+    expect(agyLines).toEqual(["git clone https://github.com/rinti/pstack-rinti", "cd pstack-rinti", "node installer/bin/open-pstack.mjs --only agy"]);
   });
 
   test("kimi prints the README in-session commands", () => {
@@ -124,8 +124,8 @@ describe("registry matches the README recipes", () => {
       ],
     });
     const vibeLines = sections.Vibe;
-    expect(vibeLines).toContain("npx open-pstack --only vibe");
-    expect(vibeLines).toContain("node installer/bin/open-pstack.mjs --only vibe");
+    // pstack-rinti: npm's open-pstack installs pstack-claude, so this fork's README runs the installer from its own clone.
+    expect(vibeLines).toEqual(["git clone https://github.com/rinti/pstack-rinti", "cd pstack-rinti", "node installer/bin/open-pstack.mjs --only vibe"]);
     const [step] = vibe.steps({ ...ctx, env: {} });
     expect(step).toEqual({
       kind: "stage",
