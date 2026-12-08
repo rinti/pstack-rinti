@@ -4,7 +4,7 @@
     "pstack": {
       "upstreamPath": "pstack",
       "localPath": "plugins/pstack",
-      "sha": "e47f6af1606775691aa53350127c70f156b16fd4",
+      "sha": "ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8",
       "exclude": [
         ".cursor-plugin/",
         ".gitignore",
