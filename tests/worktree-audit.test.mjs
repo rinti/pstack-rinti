@@ -363,6 +363,7 @@ test.skipIf(process.platform === "win32")("untracked files are counted when git 
   expect([row[3], row[7]]).toEqual(["untracked:1800", "hold-untracked"]);
 });
 
+// pstack-rinti: four submodule clones and the audit take about 3.6 s idle on a laptop and over 5 s under load.
 test("a diff.ignoreSubmodules=all config does not hide submodule work from the audit", () => {
   const fixture = createFixture();
   const lib = join(fixture.root, "lib");
@@ -400,7 +401,7 @@ test("a diff.ignoreSubmodules=all config does not hide submodule work from the a
     const row = rowFor(rows, worktree);
     expect([row[2], row[3], row[7]]).toEqual(["YES", "wip:1", "hold-wip"]);
   }
-});
+}, 30_000);
 
 test("a Pi session in a second transcripts root marks the worktree it ran in as a recent chat", () => {
   const fixture = createFixture();
