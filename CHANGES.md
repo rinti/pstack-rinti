@@ -2,6 +2,19 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. A pull request adds a `changes/<slug>.md` fragment instead of editing it, and `bun tools/release.mjs fold` writes the fragments into the next entry. The Cursor-to-Claude rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 0.1.60 - merge pstack-claude dd13d7a (0.9.180) and sync to upstream faa9c56 (v0.15.51): upstream pin only
+
+Nothing changes for users in this release. Skill text, hooks, and installers are the same as in 0.1.59.
+
+This release merges pstack-claude through `dd13d7a`, his release 0.9.180. Neither commit changes this fork's tree:
+
+- `178f017` Note automatic Homebrew formula updates (#698), taken whole. It adds only a `changes/` fragment, which his own release folds and deletes.
+- `dd13d7a` Release 0.9.180: Automatic Homebrew formula updates (#699), taken except its version numbers and its `CHANGES.md` heading. His entry describes the updater of his `michael-denyer/homebrew-tap`, whose `open-pstack` formula installs pstack-claude, not this fork, so this entry does not repeat it. The README already says that the `open-pstack` package on npm and Homebrew is his.
+
+The merge conflicted only in the version line of the twelve manifests and `VERSION`, and in the newest `CHANGES.md` heading. This fork's side stood in each, so the merge commit changes no file. Every `tools/forks.json` entry is untouched.
+
+The upstream pin moves from `ecaecf2` to `faa9c56`, still v0.15.51. The range has six commits, and none touches `pstack/`. `7c25aea` adds seven hosted MCP third-party plugins, `f6d94a4` adds the Crimson Health plugin, `f1501d1` removes FitMetrics again and `f1d560b` the other six, which scopes the pull request to Crimson Health, and `351489a` and `faa9c56` merge. The net change adds only the Crimson Health plugin. No component of this port carries upstream's third-party plugins. Measured with `bun tools/sync.mjs pstack faa9c56`: 544 files unchanged, 61 forked and untouched, 38 excluded, and nothing updated, merged, or conflicted. No denylist token was hit, and the sync needed no substitution rule or `tools/forks.json` change. This fork's own forks are untouched, and the `pstack` forked total stays 2,359 lines in 61 files. The upstream pin in `docs/reference.md` and the upstream Claude Code install link in `README.md` now name `faa9c56`. The sync read a local shallow fetch of the pinned and target commits through `PSTACK_UPSTREAM_CLONE`, as in 0.1.59.
+
 ## 0.1.59 - merge pstack-claude c2463a4 (0.9.179) and sync to upstream ecaecf2 (v0.15.51): Freehand skills and stricter Lean toolchain checks
 
 Freehand can use pstack's skills. From a clone of this fork, run `node installer/bin/open-pstack.mjs --only freehand` to link the skills into `~/.freehand/skills/`, or `$FREEHAND_HOME/skills/` when that is set, then enter `/poteto-mode` in a fresh session. The new [Freehand mapping](plugins/pstack/skills/poteto-mode/references/freehand-tools.md) covers its shell-based tools, its lack of native delegation, and its session model settings, and the skills that read a runtime mapping first (`setup-pstack`, `reflect`, `recall`, `automate-me`, `show-me-your-work`, and the four verification skills) point Freehand to it. `/statechart` on a Lean 4 proof now also checks that `lake --version` reports the required Lean version, for a toolchain from `LEAN_SYSROOT`, from `PATH`, or from mise, and gives the Lean and Lake processes a named environment in place of the whole one. A replay through `STATECHART_LEAN_REPLAY` now accepts only the requested theorem's full name or a qualified name that ends in it, so a recording of `Clean.main` no longer answers a request for `Other.main`.
