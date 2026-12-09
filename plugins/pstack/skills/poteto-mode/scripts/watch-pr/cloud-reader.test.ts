@@ -2,7 +2,7 @@
 // refused, REST answers. The fake gh serves the REST shapes GitHub returned for
 // PR 528 on 2026-11-23, and the proxy's ccr/review_threads route in the shape
 // a cloud session returned for PR 529 that day.
-import { afterEach, expect, it } from "bun:test";
+import { afterEach, expect, it, setDefaultTimeout } from "bun:test";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -102,7 +102,14 @@ if (path === prefix + 'pulls/1') {
 console.log(JSON.stringify(value));
 `;
 
-function watch(scenario: string, extra: string[] = []) {
+// pstack-rinti: a call that ends on its own verdict takes about 0.5 s idle and
+// over 2 s under load, so a 2 s deadline turned READY or STATUS into the
+// deadline's exit 5. The scenarios that never complete an observation run until
+// the deadline, so they get a shorter one, still long enough under load for the
+// first observation whose detail the test reads.
+setDefaultTimeout(60_000);
+
+function watch(scenario: string, extra: string[] = [], deadlineSeconds = 15) {
   const dir = mkdtempSync(join(tmpdir(), "watch-cloud-"));
   directories.push(dir);
   const bin = join(dir, "bin");
@@ -127,12 +134,12 @@ function watch(scenario: string, extra: string[] = []) {
       "--pr",
       "1",
       "--timeout",
-      "2",
+      String(deadlineSeconds),
       ...extra,
     ],
     {
       encoding: "utf8",
-      timeout: 6000,
+      timeout: (deadlineSeconds + 10) * 1000,
       env: {
         PATH: `${bin}:${process.env.PATH}`,
         WATCH_FIXTURE: scenario,
@@ -271,7 +278,7 @@ it("never reports ready when a thread is missing from the route or a list page i
     ["missing-thread", "review comment 12"],
     ["full-page", "the last page is full"],
   ] as const) {
-    const { verdict } = watch(scenario);
+    const { verdict } = watch(scenario, [], 5);
     expect({ scenario, kind: verdict.kind }).not.toEqual({
       scenario,
       kind: "READY",
@@ -282,7 +289,7 @@ it("never reports ready when a thread is missing from the route or a list page i
 
 it("never reports ready when a page is short or the thread route has another shape", () => {
   for (const scenario of ["short-page", "thread-shape"]) {
-    const { verdict } = watch(scenario);
+    const { verdict } = watch(scenario, [], 5);
     expect({ scenario, kind: verdict.kind }).not.toEqual({
       scenario,
       kind: "READY",
