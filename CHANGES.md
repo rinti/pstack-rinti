@@ -2,6 +2,22 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. A pull request adds a `changes/<slug>.md` fragment instead of editing it, and `bun tools/release.mjs fold` writes the fragments into the next entry. The Cursor-to-Claude rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 0.1.64 - merge pstack-claude 57e5f8d and sync to upstream 8b41f68 (v0.15.51): Lean extraction aborts stop the whole process tree
+
+Users get this change from pstack-claude:
+
+- In `statechart`, aborting a Lean fact extraction now stops every process the extractor started. On macOS and Linux, a child started with an `AbortSignal` leads its own process group, and the abort kills that whole group through `killGroup`. Before, the abort killed only the direct child, so a `lake` or `lean` process that held its output pipes kept the run waiting. A child started without a signal, as `worker.ts` starts it, stays in the worker's process group, so `SIGINT` and `SIGTERM` to `statechart.ts` still stop the whole tree. The `extractFacts AbortSignal` test now starts a grandchild that holds the pipes and checks that the child and the grandchild both exit.
+
+This release merges pstack-claude through `57e5f8d`. It is one commit, which Michael has not released yet, and it was taken whole:
+
+- `57e5f8d` fix(statechart): kill process group on AbortSignal in lean/run.ts (#744). It extends the `tools/forks.json` reasons for `statechart/scripts/lean/run.ts` and `statechart/scripts/test/lean-cli.test.ts`.
+
+His fragment `changes/lean-abort-process-group.md` came in with the merge. `bun tools/release.mjs fold` raised `VERSION` to 0.1.64 and wrote it into this entry with this sync's own fragment, and its text is condensed into the list above.
+
+The merge had no conflicts. The three files his commit changed in full, `lean/run.ts`, `lean-cli.test.ts`, and his fragment, are equal to his tree. `tools/forks.json` differs from his tree only by the lines this fork had before the merge, so no translation came in twice. His commit does not touch `tools/substitutions.json`, `tools/upstream.json`, any file on this fork's own fork list, `watch-pr/cloud-reader.test.ts`, or `tests/worktree-audit.test.mjs`, so the timeouts this fork gave those two tests in 0.1.61 and 0.1.60 stand. His `tools/upstream.json` pin is still `b87eb86`, older than this fork's `86f7cde`, and upstream changed no `pstack/` file between them, so this fork's pin stood through the merge.
+
+The upstream pin moves from `86f7cde` to `8b41f68`, still v0.15.51. The range has 33 commits, and none touches `pstack/`. `87c42a7`, `647a153`, `a4e7bb8`, `ab27515`, and `8f428a4` add 19 hosted MCP plugins in batches. `23eaa8a` adds the CheckMyAds and Hexby plugins, `dd23534` the Connecteam plugin, `0cca9b1` the Ordalie plugin, `8ea732f` the Rho plugin, `b8d83f0` the SOTA2, ASINRating, GroceryPulse, and Salsmart plugins, and `24ea8af` the Podtyper plugin. The other 22 commits merge them. No component of this port carries upstream's third-party plugins, its marketplace manifest, or its root `README.md`. Measured with `bun tools/sync.mjs pstack 8b41f68`: 543 files unchanged, 62 forked and untouched, 38 excluded, and nothing updated, merged, or conflicted. No denylist token was hit, and the sync needed no substitution rule or `tools/forks.json` change. The `pstack` forked total moves from 2,665 to 2,704 lines in 62 files, all from his merged changes to `lean/run.ts` (+14) and `lean-cli.test.ts` (+25). The port-only count stays at 164 files. The upstream pin in `docs/reference.md` and the upstream Claude Code install link in `README.md` now name `8b41f68`. The sync read a local shallow fetch of the pinned and target commits through `PSTACK_UPSTREAM_CLONE`, as in 0.1.63.
+
 ## 0.1.63 - merge pstack-claude 9f54600 (0.9.185) and sync to upstream 86f7cde (v0.15.51): Codex goals for unattended work, MiniMax family names on Pi
 
 Users get these changes from pstack-claude:
