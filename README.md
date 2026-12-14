@@ -1,5 +1,7 @@
 # pstack
 
+![pstack — Plan, Delegate, Verify — supporting Claude Code, Codex, Pi, Copilot, OpenCode, Antigravity, Muse, Vibe, OMP, Kimi, Grok, MiniMax, and more.](assets/pstack-header.png)
+
 Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) is an opinionated Cursor skill stack that improves agent outcomes. This is a port for Claude Code, Codex, Pi, GitHub Copilot, Muse, and other agent harnesses. It tracks upstream and also carries named policy forks, each declared in [`tools/forks.json`](tools/forks.json).
 
 This is pstack-rinti, a fork of Michael Denyer's [pstack-claude](https://github.com/michael-denyer/pstack-claude) at 0.9.84. It adds Codex seats to the arena (see [below](#codex-seats-in-the-arena)) and installs from its own `pstack-rinti` marketplace. The original copyright and license notices are kept in [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
@@ -191,9 +193,7 @@ Or, from a clone: `node installer/bin/open-pstack.mjs --only minimax`.
 <details>
 <summary><strong>OpenCode 2</strong></summary>
 
-Clone the repository, then add the absolute path to `plugins/pstack/opencode` to the existing `plugins` array in `~/.config/opencode/opencode.jsonc`. On Windows, use a path such as `C:/Users/name/pstack-rinti/plugins/pstack/opencode`. Restart OpenCode after checkout updates.
-
-Alternatively, install, check, or update the native Git package:
+Install, check, or update the native Git package:
 
 ```bash
 opencode plugin add 'github:rinti/pstack-rinti#main'
@@ -208,6 +208,8 @@ If you previously installed pstack skills into `~/.agents/skills`, inspect the l
 The plugin registers `pstack-` skill IDs, registers the bundled agents as subagents under their Claude Code names, such as `pstack:poteto-agent`, and adds routing in root sessions. If routing is missing, run `opencode api get /api/skill` and check that each `pstack-` path belongs to this plugin. Resolve any conflicting skill before manually invoking that ID. Use `session hook: off` in the OpenCode model sheet to disable routing. To remove the plugin, remove its configured path and restart the service, or use `opencode plugin remove` with the exact Git specifier. OpenCode 1 is unsupported. See the [OpenCode mapping](plugins/pstack/skills/poteto-mode/references/opencode-tools.md).
 
 Or, from a clone: `node installer/bin/open-pstack.mjs --only opencode`.
+
+For local development, clone the repository, then add the absolute path to `plugins/pstack/opencode` to the existing `plugins` array in `~/.config/opencode/opencode.jsonc`. On Windows, use a path such as `C:/Users/name/pstack-rinti/plugins/pstack/opencode`. Restart OpenCode after checkout updates.
 
 </details>
 
