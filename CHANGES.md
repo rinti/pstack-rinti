@@ -2,6 +2,28 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. A pull request adds a `changes/<slug>.md` fragment instead of editing it, and `bun tools/release.mjs fold` writes the fragments into the next entry. The Cursor-to-Claude rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 0.1.66 - merge pstack-claude 843f044 (0.9.187, 0.9.188) and sync to upstream ff7fef5 (v0.15.51): Orca seats for Claude Code panels, OpenCode routing survives denied skills
+
+Users get these changes from pstack-claude:
+
+- On Claude Code in [Orca](https://github.com/stablyai/orca), an `orca seats:` line in the sheet adds panel members from other harnesses. Each comma-separated seat, such as `codex` or `antigravity`, is an Orca agent ID with an optional model ID and effort. In an Orca terminal or chat panel, the SessionStart hook names the active sheet for every role, says when the session is `claude -p`, and points to the new [Orca seats reference](plugins/pstack/skills/poteto-mode/references/orca-seats.md). Through Orca's own `orchestration` skill, `arena` and `interrogate` start one Orca worker per seat in Phase B, beside their Claude subagents. Every other agent stays a Claude subagent, and outside Orca the line has no effect. `docs/reference.md` gains an "Orca seats on Claude Code" section. Orca seats sit beside this fork's `codex:<model>` seats, which still run through the Codex CLI and need no Orca.
+- On OpenCode, routing stays on in root sessions when a policy denies another pstack skill or a user skill replaces one. Routing still requires `pstack-poteto-mode` from the same installation.
+- For contributors: the TLA+ PiScheduler CI job runs everystate v0.4.12, checked against its sha256, instead of Java TLC, so it needs no JDK. `tools/check-tla.mjs` runs everystate with the same TLC arguments when `EVERYSTATE` is set, keeps Java TLC as the local fallback, prints which checker ran, and accepts everystate's liveness wording.
+
+This release merges pstack-claude through `843f044`: his releases 0.9.187 and 0.9.188 and the three commits they release. All 5 commits were taken whole except where noted:
+
+- `3d92ac4` Add Orca seats to Claude Code panels (#747).
+- `8d24912` Release 0.9.187: Orca seats for Claude Code panels (#757), taken except its version numbers and its `CHANGES.md` heading.
+- `2537b09` Run the TLA+ PiScheduler CI job on everystate instead of Java TLC (#758).
+- `ddbb2d0` Keep OpenCode routing when another skill is denied (#756), by Oliver Mee.
+- `843f044` Release 0.9.188 (#759), taken except its version numbers and its `CHANGES.md` heading.
+
+His two releases folded their fragments before this merge, so `changes/` held only this sync's own fragment, and `bun tools/release.mjs fold` wrote it into this entry.
+
+Every manifest keeps this fork's `0.1.x` version, and this entry stands in for his `0.9.187` and `0.9.188` headings. The merge conflicted only in the version line of the twelve manifests and `VERSION`, where this fork's side stood, and in the newest `CHANGES.md` heading, where this fork's side stood and his 0.9.187 and 0.9.188 sections were left out. Nothing was dropped. Of the other files his commits changed, `docs/reference.md` and `.github/workflows/ci.yml` differ from his tree only by lines this fork had before the merge, so no translation came in twice. His commits do not touch `tools/substitutions.json`, `tools/upstream.json`, `tools/forks.json`, any skill file on the fork list, `watch-pr/cloud-reader.test.ts`, or `tests/worktree-audit.test.mjs`, so the timeouts this fork gave those two tests in 0.1.61 and 0.1.60 stand. His `tools/upstream.json` pin is still `b87eb86`, older than this fork's `0a7e681`, and upstream changed no `pstack/` file between them, so this fork's pin stood through the merge.
+
+The upstream pin moves from `0a7e681` to `ff7fef5`, still v0.15.51. The range has 4 commits, and none touches `pstack/`. `070aab9` points the Salesforce (Custom) README at the v2 dashboard's Configure variables menu, and `070afb5` adds the Nubank third-party plugin. `d8673a0` and `ff7fef5` merge them. No component of this port carries upstream's third-party plugins, its marketplace manifest, or its root `README.md`. Measured with `bun tools/sync.mjs pstack ff7fef5`: 541 files unchanged, 64 forked and untouched, 38 excluded, and nothing updated, merged, or conflicted. No denylist token was hit, and the sync needed no substitution rule or `tools/forks.json` change. This fork's own forks are untouched, and the forked file count stays at 64. The port-only count moves from 166 to 167 files, from his new `poteto-mode/references/orca-seats.md`. The upstream pin in `docs/reference.md` and the upstream Claude Code install link in `README.md` now name `ff7fef5`. The sync read a local shallow fetch of the pinned and target commits through `PSTACK_UPSTREAM_CLONE`, as in 0.1.65, because the tool's anonymous clone of `cursor/plugins` failed with a connection reset.
+
 ## 0.1.65 - merge pstack-claude 98f4ce5 (0.9.186) and sync to upstream 0a7e681 (v0.15.51): OMP refuses a poteto-agent dispatch with no model, Rex and Orca tabs wait for Pi to settle, Lean case tags named after Object.prototype members
 
 Users get these changes from pstack-claude:
