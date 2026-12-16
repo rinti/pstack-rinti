@@ -119,11 +119,11 @@ export function parseSheet(text: string): Sheet {
 // Cache successful lookups. A later git init or a recovered git process can
 // give the same directory a root. The sheet itself is read on every call.
 const gitRoots = new Map<string, string>();
-export function projectRoot(cwd: string): string {
+export function projectRoot(cwd: string, timeout = 10_000): string {
   const cached = gitRoots.get(cwd);
   if (cached !== undefined) return cached;
   try {
-    const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 10_000 }).trim();
+    const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout }).trim();
     gitRoots.set(cwd, root);
     return root;
   } catch {

@@ -6,7 +6,7 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { loadAgentTypes } from "../../plugins/pstack/pi/agent-files.ts";
-import { checkEffort, defaultSettings, parseSheet, piInvocation, readSheet, resolveModel } from "../../plugins/pstack/pi/config.ts";
+import { checkEffort, defaultSettings, parseSheet, piInvocation, projectRoot, readSheet, resolveModel } from "../../plugins/pstack/pi/config.ts";
 import { chmodDeniesReads } from "../session-hook-sheets.mjs";
 
 test("compiled Bun virtual script paths are not forwarded to child Pi processes", () => {
@@ -187,7 +187,9 @@ test.skipIf(process.platform === "win32")("a git call that times out is not cach
     const deep = join(repo, "sub");
     mkdirSync(deep);
     process.env.PATH = `${bin}:${path}`;
-    expect(readSheet(agent, deep)?.piModels.get("opus")).toBe("agent/model");
+    // pstack-rinti: a 1-second timeout instead of the default 10 seconds, so the
+    // hung call fits in the few seconds a sleeping sync machine stays awake.
+    expect(projectRoot(deep, 1_000)).toBe(deep);
     expect(readSheet(agent, deep)?.piModels.get("opus")).toBe("project/model");
   } finally {
     process.env.PATH = path;
