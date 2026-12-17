@@ -2,6 +2,19 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. A pull request adds a `changes/<slug>.md` fragment instead of editing it, and `bun tools/release.mjs fold` writes the fragments into the next entry. The Cursor-to-Claude rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 0.1.68 - merge pstack-claude 50e2604 and sync to upstream 21fd23b (v0.15.51): upstream pin only
+
+Nothing changes for users in this release. Skill text, hooks, and installers are the same as in 0.1.67.
+
+This release merges pstack-claude through `50e2604`. His two new commits are not yet in a release of his, so no `0.9.x` number is merged. Both were taken whole, and together they change no file:
+
+- `a10006b` Add a code review eval set built from past PRs (#762). It added `.claude/code-review/eval/` with 16 past PRs for `/code-review`.
+- `50e2604` Remove the code review eval set from the repo (#764). It deletes the same folder, because only he runs it, so he keeps it as a local, untracked folder.
+
+The merge had no conflict and its tree equals this fork's tree before it. His commits do not touch `tools/substitutions.json`, `tools/upstream.json`, `tools/forks.json`, `CHANGES.md`, `VERSION`, or any skill file, and add no `changes/` fragment. His `tools/upstream.json` pin is still `b87eb86`, older than this fork's `517abfc`, so this fork's pin stood through the merge. Nothing was dropped.
+
+The upstream pin moves from `517abfc` to `21fd23b`, still v0.15.51. The range has 4 commits, and none touches `pstack/`, `cursor-team-kit/`, `thermos/`, or `harness/`. `f4593ea` adds the Expedia third-party plugin and `0a36d2b` adds the Opendoor one, and both list their plugin in upstream's marketplace manifest and root `README.md`. `52d0bb0` and `21fd23b` merge them. No component of this port carries upstream's third-party plugins, its marketplace manifest, or its root `README.md`. Measured with `bun tools/sync.mjs pstack 21fd23b`: 541 files unchanged, 64 forked and untouched, 38 excluded, 167 port-only, and nothing updated, merged, or conflicted. No denylist token was hit, and the sync needed no substitution rule or `tools/forks.json` change. This fork's own forks are untouched. The upstream pin in `docs/reference.md` and the upstream Claude Code install link in `README.md` now name `21fd23b`.
+
 ## 0.1.67 - merge pstack-claude 0a79310 and sync to upstream 517abfc (v0.15.51): upstream pin only
 
 Nothing changes for users in this release. Skill text, hooks, and installers are the same as in 0.1.66.
