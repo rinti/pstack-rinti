@@ -1,0 +1,10 @@
+Nothing changes for users in this release. Skill text, hooks, and installers are the same as in 0.1.68.
+
+This release covers the merge of pstack-claude through `e7a3384` in `0b5ae1c`: his release 1.0.0 and the commit it releases. That merge made no release of its own, because its tree equals 0.1.68's. Both commits were taken in part:
+
+- `df07b8d` Add the changelog fragment for 1.0.0 (#765). It adds `changes/version-1-0-0.md`, which his release commit folds.
+- `e7a3384` Release 1.0.0 (#766). It folds that fragment into a `## 1.0.0 - Version 1.0.0` entry, sets `VERSION` to 1.0.0, and stamps the 12 manifests. He changed no skill, agent, or installer behavior since 0.9.188.
+
+The merge kept this fork's `VERSION`, manifest version lines, and `CHANGES.md`, because this fork numbers its own `0.1.x` line, and so dropped his `## 1.0.0` heading. His fragment was already folded and deleted by his release commit, so nothing of his was left to fold. His commits do not touch `tools/substitutions.json`, `tools/upstream.json`, `tools/forks.json`, or any skill file. Nothing else was dropped.
+
+The upstream pin moves from `21fd23b` to `6ddd435`, still v0.15.51. The range has 8 commits, and none touches `pstack/`, `cursor-team-kit/`, `thermos/`, or `harness/`. `d86602d` adds the BigCommerce third-party plugin, `7ccfc83` adds the Y Combinator one, and `8de4b73` adds 21 hosted MCP plugins. `f0d3ff8` renames the `wonder` plugin's slug to `wonder-film`. All four update upstream's marketplace manifest and root `README.md`, and `afb86ec`, `8519d08`, `da0a196`, and `6ddd435` merge them. No component of this port carries upstream's third-party plugins, its marketplace manifest, or its root `README.md`. Measured with `bun tools/sync.mjs pstack 6ddd435`: 541 files unchanged, 64 forked and untouched, 38 excluded, 167 port-only, and nothing updated, merged, or conflicted. No denylist token was hit, and the sync needed no substitution rule or `tools/forks.json` change. This fork's own forks are untouched. The upstream pin in `docs/reference.md` and the upstream Claude Code install link in `README.md` now name `6ddd435`.
