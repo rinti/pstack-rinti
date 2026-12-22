@@ -5,20 +5,21 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { AgentRunner } from "../../plugins/pstack/pi/agents.ts";
-import { findPiPackage } from "../../tools/pi-package.mjs";
+import { installedPi, PI_FLOOR } from "../../tools/pi-package.mjs";
 import { useWorld } from "./harness.mjs";
 import { PiRpc, textOf } from "./live-harness.mjs";
 
-const piDir = findPiPackage();
+const installed = installedPi();
+const piDir = installed?.dir;
 const noNode = spawnSync("node", ["--version"]).status !== 0;
 const setup = useWorld();
 if (process.env.PSTACK_PI_REQUIRE_RUNTIME === "1" && (!piDir || noNode)) throw new Error("The Pi runtime tests require an installed Pi package and node.");
 
 describe.skipIf(!piDir || noNode)("installed Pi child startup", () => {
-  for (const [isolation, installed] of [[undefined, false], ["worktree", false], ["worktree", true]]) {
-    test(`loads pstack once, isolation=${isolation}, globally installed=${installed}`, async () => {
+  for (const [isolation, global] of [[undefined, false], ["worktree", false], ["worktree", true]]) {
+    test(`loads pstack once, isolation=${isolation}, globally installed=${global}`, async () => {
       const { w, pi, ctx } = setup({ ctx: { model: null } });
-      if (installed) writeFileSync(join(w.agentDir, "settings.json"), JSON.stringify({ packages: [join(import.meta.dir, "../..")] }));
+      if (global) writeFileSync(join(w.agentDir, "settings.json"), JSON.stringify({ packages: [join(import.meta.dir, "../..")] }));
       execFileSync("git", ["init", "-b", "main", w.cwd], { stdio: "ignore" });
       execFileSync("git", ["-C", w.cwd, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--allow-empty", "-m", "base"], { stdio: "ignore" });
       // Isolate Pi's configuration without modifying the test runner's environment.
@@ -45,7 +46,11 @@ describe.skipIf(!piDir || noNode)("installed Pi child startup", () => {
 // Pi marks a session busy, then runs automatic compaction and the
 // before_agent_start hooks, and only then emits agent_start. /compact also
 // marks it busy, with no run behind it. Only Pi can show that order.
-describe.skipIf(!piDir || noNode)("/loop typed into an installed Pi that is busy with no run started yet", () => {
+// pstack-rinti: a Pi older than PI_FLOOR, such as the sync machine's 1.0.0, can
+// order these steps differently, so skip there as slash.test.mjs does.
+const tooOld = installed && !installed.supported && process.env.PSTACK_PI_REQUIRE_RUNTIME !== "1";
+if (tooOld) console.warn(`tests/pi/runtime.test.mjs skips its /loop checks against the installed pi ${installed.version}, which is older than ${PI_FLOOR}. Set PI_PACKAGE_DIR to a newer Pi package to run them.`);
+describe.skipIf(!piDir || noNode || tooOld)("/loop typed into an installed Pi that is busy with no run started yet", () => {
   async function withPi(fn) {
     const { w } = setup();
     // Keep no recent tokens, so a one-turn session is big enough to compact.
