@@ -1,13 +1,11 @@
 // Unit tests for the generator: the region model that stamps model policy into
 // skills, the version stamp, the lead lines, the validators, and the plan it
 // writes from.
-import { afterEach, describe, expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import {
-  cpSync,
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
@@ -16,8 +14,7 @@ import {
   utimesSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -37,10 +34,12 @@ import {
   stampVersion,
   strayModelSlugs,
 } from "../tools/generate.mjs";
+import { piModelNamesSection } from "../tools/harnesses/pi.mjs";
 import { fenceUnder, parseFrontmatter } from "../tools/markdown.mjs";
 import { loadModels } from "../tools/models.mjs";
-import { piModelNamesSection, RUNTIMES } from "../tools/runtimes.mjs";
+import { RUNTIMES } from "../tools/runtimes.mjs";
 import { walk } from "../tools/validate-skills.mjs";
+import { scratch, scratchCheckout } from "./scratch.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const models = loadModels();
@@ -489,18 +488,8 @@ describe("lead lines", () => {
 });
 
 describe("plan, changes, apply", () => {
-  const made = [];
-  afterEach(() => {
-    for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
-  });
-  const scratch = (prefix) => {
-    const dir = mkdtempSync(join(tmpdir(), prefix));
-    made.push(dir);
-    return dir;
-  };
   const repoCopy = () => {
-    const dir = scratch("pstack-generate-");
-    cpSync(repoRoot, dir, { recursive: true, filter: (src) => ![".git", "node_modules"].includes(basename(src)) });
+    const dir = scratchCheckout("pstack-generate-");
     symlinkSync(join(repoRoot, "node_modules"), join(dir, "node_modules"));
     return dir;
   };
@@ -532,9 +521,15 @@ describe("plan, changes, apply", () => {
     expect(intended.files[file]).toBe(template);
   });
 
-  test("plan rejects a known mandate copy that loses its introductory anchor", () => {
+  test.each([
+    "kimi-instructions.md",
+    "session-start-agy.md",
+    "session-start-minimax.md",
+    "session-start-muse.md",
+    "session-start-opencode.md",
+  ])("plan rejects %s once it loses its introductory anchor", (name) => {
     const root = repoCopy();
-    const file = "plugins/pstack/hooks/session-start-agy.md";
+    const file = `plugins/pstack/hooks/${name}`;
     const path = join(root, file);
     writeFileSync(path, readFileSync(path, "utf8").replace("when a task meets any of these:", "for these tasks:"));
     expect(() => plan(root)).toThrow(`${file}: missing shared routing criteria block to stamp`);
@@ -941,6 +936,13 @@ describe("plan, changes, apply", () => {
       expect.stringContaining(`${manifest}: name "other"`),
       expect.stringContaining("hooks/gone.sh does not exist"),
     ]);
+  });
+
+  test("problems checks the hooks file the Codex manifest names", () => {
+    const root = repoCopy();
+    const hooks = join(root, "plugins/pstack/hooks/codex-hooks.json");
+    writeFileSync(hooks, readFileSync(hooks, "utf8").replaceAll("hooks/session-start.sh", "hooks/gone.sh"));
+    expect(problems(root)).toEqual([expect.stringContaining("hooks/gone.sh does not exist")]);
   });
 
   // #265: 0.9.83 shipped this file, and Codex then loaded no plugin hooks.
