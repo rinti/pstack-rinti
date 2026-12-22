@@ -260,6 +260,7 @@ test("distinguishes an empty OpenCode list from unavailable or partial metadata"
   expect(partial.warnings[0]).toContain("OpenCode");
 });
 
+// pstack-rinti: the fixture's worktrees and the audit take about 3.5 s idle on a laptop and over 5 s under load.
 test("audits every worktree of a fixture repo end to end", () => {
   const fixture = createFixture();
   const now = Math.floor(Date.now() / 1000);
@@ -336,7 +337,7 @@ test("audits every worktree of a fixture repo end to end", () => {
   expect(columns(broken)).toEqual(["0d", "YES", "unknown", "no-remote", "-", "-", "review", "-", broken]);
   expect(rowFor(rows, gone)).toEqual(["-", "?", "-", "-", "-", "-", "-", "prunable", "-", gone]);
   expect(rows).toHaveLength(17);
-});
+}, 30_000);
 
 test("a status.showUntrackedFiles=no config does not hide untracked files from the audit", () => {
   const fixture = createFixture();

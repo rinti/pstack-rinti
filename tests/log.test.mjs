@@ -33,6 +33,7 @@ test("cells holding % and backslash sequences are written as given", () => {
 
 // A shell printf on Linux writes 4 KiB at a time. Before the single write, 20 KB
 // rows interleaved there in 12 of 20 runs and 400 KB rows in 100 of 100.
+// pstack-rinti: the 40 writers take about 3.5 s idle on a laptop and over 5 s under load.
 test("40 concurrent writers with 400 KB rows leave every row intact", async () => {
   const dir = scratch("pstack-log-");
   const log = join(dir, "log.tsv");
@@ -49,7 +50,7 @@ test("40 concurrent writers with 400 KB rows leave every row intact", async () =
     .filter((row) => row[0] !== "ts");
   expect(rows.filter((row) => row.length === 6 && row.slice(2).every((cell) => cell === manyStdioBuffers)).length).toBe(40);
   expect(rows.length).toBe(40);
-});
+}, 30_000);
 
 test("a row with non-ASCII cells is appended when PERL_UNICODE is set", () => {
   const dir = scratch("pstack-log-");
