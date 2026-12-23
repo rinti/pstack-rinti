@@ -58,6 +58,7 @@ test('after a parent squash, replay only child commits and preserve final conten
   assert.equal(run(root, 'ls-remote', 'origin', 'refs/heads/child').split(/\s/)[0], run(root, 'rev-parse', 'child'));
 }));
 
+// pstack-rinti: this test's git commands take about 1 s idle on a laptop and over 5 s under load.
 test('explicit pre-rewrite lease refuses concurrent work even after a background fetch', () => fixture((root, commit) => {
   const remote = join(root, 'remote.git');
   run(root, 'init', '--bare', remote);
@@ -77,4 +78,4 @@ test('explicit pre-rewrite lease refuses concurrent work even after a background
   assert.notEqual(push.status, 0);
   assert.match(push.stderr, /stale info/);
   assert.equal(run(root, 'ls-remote', 'origin', 'refs/heads/child').split(/\s/)[0], concurrent);
-}));
+}), 30_000);

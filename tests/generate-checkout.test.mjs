@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { changes, plan, problems } from "../tools/generate.mjs";
 import { scratchCheckout } from "./scratch.mjs";
 
+// pstack-rinti: copying and checking the whole checkout takes about 3 s idle on a laptop and over 5 s under load.
 test("an autocrlf checkout keeps generator inputs current and binary assets intact", () => {
   const root = scratchCheckout("pstack-generate-checkout-");
   const binary = Buffer.from([0, 10, 13, 10, 255]);
@@ -25,4 +26,4 @@ test("an autocrlf checkout keeps generator inputs current and binary assets inta
   expect(readFileSync(join(root, "binary.dat"))).toEqual(binary);
   expect(changes(root, plan(root))).toEqual([]);
   expect(problems(root)).toEqual([]);
-});
+}, 30_000);

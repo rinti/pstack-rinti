@@ -169,6 +169,7 @@ describe("sync CLI", () => {
     expect(readdirSync(scratch).filter((name) => name.startsWith("pstack-"))).toEqual([]);
   });
 
+  // pstack-rinti: the two sync runs take about 1 s idle on a laptop and over 5 s under load.
   test("--check-rules fails on a rule that matches nothing at the pin, and passes once it is gone", () => {
     const { port, scratch } = cli({ oldText: "use the Task tool\n", newText: "use the Task tool\n", localText: "" });
     const rule = (pattern) => ({ pattern, replacement: "x", rationale: "fixture" });
@@ -190,7 +191,7 @@ describe("sync CLI", () => {
     expect(passing.status).toBe(0);
     expect(passing.stdout).toContain("ok: each of the 1 substitution rules matches upstream at the pinned SHAs");
     expect(readdirSync(scratch).filter((name) => name.startsWith("pstack-"))).toEqual([]);
-  });
+  }, 30_000);
 
   test("a denylist failure exits 1 and removes its scratch clone", () => {
     const { run, scratch } = cli({ oldText: "one\n", newText: "run control-cli\n", localText: "one\n" });
