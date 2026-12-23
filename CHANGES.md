@@ -2,6 +2,23 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. A pull request adds a `changes/<slug>.md` fragment instead of editing it, and `bun tools/release.mjs fold` writes the fragments into the next entry. The Cursor-to-Claude rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 0.1.73 - merge pstack-claude 3e3a9cb (1 unreleased change) and sync to upstream 48669ee (v0.15.51): Autopilot store outside ~/.claude, read-only Antigravity reviewers
+
+Users get these changes from pstack-claude:
+
+- Outside Claude Code, Codex, and GitHub Copilot, Autopilot-full no longer keeps its program store in `~/.claude/orchestrate/<slug>/`. On Pi, Muse, MiniMax Code, Antigravity, OMP, Kimi Code CLI, Grok Build, DeepSeek Harness, OpenCode 2, Vibe, and Freehand, the store is now `pstack/orchestrate/<slug>/` under the repository's Git common directory, as on Codex, so linked worktrees share it. If a program is running on one of these 11, move its folder there before you update.
+- On Antigravity, both `thermos` reviewers and every `readonly: true` subagent always run on the built-in `research`, which has no file-writing tool. Before, a reviewer that needed `gh`, the shell, or an MCP tool ran on `self`, which can write files, and was only asked not to. Antigravity describes `research` as having no network access, so the parent session reads pull request discussion with `gh` after the reviewers report.
+- The README, the reference, and the Antigravity mapping no longer say that plugin agents cost 4x the Gemini quota, because [Google reverted that rate on 2026-11-30](https://github.com/google-antigravity/antigravity-cli/issues/1890#issuecomment-7270213103). The install still leaves out `agents/`: those files name no `tools`, and Antigravity gives such an agent no shell and no file-writing tool.
+- For contributors: `tests/mapping-coverage.test.mjs` reads each path below `.claude/` or `CLAUDE_CONFIG_DIR` that the skills name. A new path fails until every mapping has a row for it, or an exception gives the reason.
+
+This release merges pstack-claude through `3e3a9cb`, one change he has not released since 1.0.1, taken whole:
+
+- `3e3a9cb` Give every runtime its own Autopilot store and keep Antigravity reviewers read-only (#789).
+
+The merge had no conflicts, and nothing was dropped. His two unreleased fragments were folded into this entry and condensed into the list above. The Antigravity change covers sessions that run in Antigravity. This fork's `agy:<model>` panel seats, which Claude Code starts through `arena`'s `scripts/agy-seat.sh`, are unchanged. His commit does not touch `tools/substitutions.json`, `tools/forks.json`, or `tools/upstream.json`, and his pin is still `b87eb86`, older than this fork's, so this fork's pin stood.
+
+The upstream pin moves from `d2859bf` to `48669ee`, still v0.15.51. The range has 2 commits, and neither touches `pstack/`, `cursor-team-kit/`, `thermos/`, or `harness/`. `92c1917` removes the duplicate Wonder third-party plugin, and `48669ee` merges it. No component of this port carries any of those files. Measured with `bun tools/sync.mjs pstack 48669ee`: 540 files unchanged, 65 forked and untouched, 38 excluded, 187 port-only, and nothing updated, merged, or conflicted. No denylist token was hit, and the sync needed no substitution rule or `tools/forks.json` change. This fork's own forks are untouched. The upstream pin in `docs/reference.md` and the upstream Claude Code install link in `README.md` now name `48669ee`.
+
 ## 0.1.72 - agy:<model> panel seats run through the Antigravity CLI
 
 On Claude Code, an `agy:<model>` entry in the `arena runners`, `arena cross-judge pool`, or `interrogate reviewers` line runs that seat through the Antigravity CLI, beside the `codex:<model>` entries, as in `arena runners: opus, fable, codex:gpt-6.3-astra, agy:neon`. The [arena](plugins/pstack/skills/arena/SKILL.md#antigravity-seats) skill launches it with its new `scripts/agy-seat.sh`, which finds the model from a short name such as `neon`, denies writes and shell commands to a seat that only reads, and fails when `agy` exits 0 without a reply. A runner's shell commands are not sandboxed. `setup-pstack` offers and checks these entries.

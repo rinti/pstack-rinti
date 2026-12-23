@@ -1,6 +1,6 @@
 {
   "name": "pstack",
-  "version": "0.1.72",
+  "version": "0.1.73",
   "private": true,
   "omp": {
     "extensions": ["./omp/index.mjs"]
