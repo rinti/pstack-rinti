@@ -2,6 +2,10 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. A pull request adds a `changes/<slug>.md` fragment instead of editing it, and `bun tools/release.mjs fold` writes the fragments into the next entry. The Cursor-to-Claude rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 0.1.72 - agy:<model> panel seats run through the Antigravity CLI
+
+On Claude Code, an `agy:<model>` entry in the `arena runners`, `arena cross-judge pool`, or `interrogate reviewers` line runs that seat through the Antigravity CLI, beside the `codex:<model>` entries, as in `arena runners: opus, fable, codex:gpt-6.3-astra, agy:neon`. The [arena](plugins/pstack/skills/arena/SKILL.md#antigravity-seats) skill launches it with its new `scripts/agy-seat.sh`, which finds the model from a short name such as `neon`, denies writes and shell commands to a seat that only reads, and fails when `agy` exits 0 without a reply. A runner's shell commands are not sandboxed. `setup-pstack` offers and checks these entries.
+
 ## 0.1.71 - merge pstack-claude 0175c68 (5 unreleased changes) and sync to upstream d2859bf (v0.15.51): ordered messages to Pi agents, /loop stop holds, watch-pr shows failed starts
 
 Users get these changes from pstack-claude:
