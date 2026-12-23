@@ -4,7 +4,7 @@
 
 Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) is an opinionated Cursor skill stack that improves agent outcomes. This is a port for Claude Code, Codex, Pi, GitHub Copilot, Muse, and other agent harnesses. It tracks upstream and also carries named policy forks, each declared in [`tools/forks.json`](tools/forks.json).
 
-This is pstack-rinti, a fork of Michael Denyer's [pstack-claude](https://github.com/michael-denyer/pstack-claude) at 0.9.84. It adds Codex seats to the arena (see [below](#codex-seats-in-the-arena)) and installs from its own `pstack-rinti` marketplace. The original copyright and license notices are kept in [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+This is pstack-rinti, a fork of Michael Denyer's [pstack-claude](https://github.com/michael-denyer/pstack-claude) at 0.9.84. It adds Codex and Antigravity seats to the arena (see [below](#codex-and-antigravity-seats-in-the-arena)) and installs from its own `pstack-rinti` marketplace. The original copyright and license notices are kept in [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
 
 Tell `poteto-mode` your goal and it will invoke the correct workflow for the task. It keeps your code concise, simple and verified.
 
@@ -299,7 +299,7 @@ pstack provides automatic routing on Claude Code, Codex, Pi, GitHub Copilot, Mus
 
 Run `setup-pstack` to turn automatic routing on or off, change model defaults, or set a reasoning effort per role (`arena runners: opus @xhigh, fable @max`). On OMP, the session hook setting applies globally across profiles; on Kimi, enable or disable the plugin to control routing. See the [routing reference](docs/reference.md#automatic-routing).
 
-### Codex seats in the arena
+### Codex and Antigravity seats in the arena
 
 On Claude Code, the arena can run some of its candidates on Codex models through the Codex CLI. Opting in is one line in your `~/.claude/pstack-models.md`:
 
@@ -308,6 +308,8 @@ arena runners: opus, fable, codex:gpt-6.1-sol, codex:gpt-6-astra
 ```
 
 This runs GPT 6.1 Sol and GPT 6.0 Astra in place of Sonnet and Haiku. A `codex:<model>` entry also works in the `arena cross-judge pool` line, where the judge runs read-only, and an `@<level>` suffix sets Codex's reasoning effort. Each Codex seat needs `codex` on your `PATH`. Without it, the seat runs on Opus. See [Codex seats](plugins/pstack/skills/arena/SKILL.md#codex-seats).
+
+An `agy:<model>` entry runs the seat through the Antigravity CLI in the same way, as in `arena runners: opus, fable, codex:gpt-6.3-astra, agy:neon`. It needs a signed-in `agy` on your `PATH`; `agy models` lists the models. A runner's shell commands are not sandboxed. Both kinds of entry also work in the `interrogate reviewers` line. See [Antigravity seats](plugins/pstack/skills/arena/SKILL.md#antigravity-seats).
 
 ## Getting started
 

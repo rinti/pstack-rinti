@@ -21,7 +21,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners from the `arena runners` line in `pstack-models.md`, or from [Models](#models) when the sheet has no such line. An `auto` or `inherit-parent` entry is the parent model, so omit `model` and spawn `general-purpose`. On Claude Code, a `codex:<model>` entry runs through the Codex CLI per [Codex seats](#codex-seats). If the `Agent` tool rejects a slug, use the nearest valid slug of the same family or drop the seat, keep at least two runners, and say so. Families go by model name, such as Opus, Fable, or Sonnet. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Pick each subagent's reasoning level per the Subagents section of the **poteto-mode** skill.
+3. Pick the runners from the `arena runners` line in `pstack-models.md`, or from [Models](#models) when the sheet has no such line. An `auto` or `inherit-parent` entry is the parent model, so omit `model` and spawn `general-purpose`. On Claude Code, a `codex:<model>` entry runs through the Codex CLI per [Codex seats](#codex-seats), and an `agy:<model>` entry runs through the Antigravity CLI per [Antigravity seats](#antigravity-seats). If the `Agent` tool rejects a slug, use the nearest valid slug of the same family or drop the seat, keep at least two runners, and say so. Families go by model name, such as Opus, Fable, or Sonnet. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Pick each subagent's reasoning level per the Subagents section of the **poteto-mode** skill.
 4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
@@ -63,6 +63,16 @@ codex exec -m <model> -C <output-location> -s workspace-write --skip-git-repo-ch
 ```
 
 The exit notification marks the seat done, and `<seat>.last.md` holds its rationale or, for a judge, its verdict. A cross-judge seat, or any seat that only reads, uses `-s read-only` instead. An `@<level>` suffix adds `-c model_reasoning_effort=<level>`. If `codex` is not on `PATH`, run the seat on the first `arena runners` default in [Models](#models) and say so. A nonzero exit is a dropout.
+
+## Antigravity seats
+
+On Claude Code, an entry of the form `agy:<model>` in the same lines runs that seat through the Antigravity CLI, as in `arena runners: opus, fable, codex:gpt-6.3-astra, agy:neon`. `<model>` is the name after "Gemini" in the `agy models` list, such as `neon`, or a model ID from that list with or without its effort suffix. Write the seat's prompt to `<seat>.prompt.md` as for a Codex seat, then launch this skill's `scripts/agy-seat.sh` with the Bash tool and `run_in_background: true`, in the same message as the other seats:
+
+```sh
+<this skill's folder>/scripts/agy-seat.sh <model> <output-location> <seat>.prompt.md > <seat>.last.md
+```
+
+A cross-judge seat, or any seat that only reads, adds `-r` before the model, which denies file writes and shell commands. An `@<level>` suffix adds `-e <level>`. The exit notification, `<seat>.last.md`, and a nonzero exit mean what they do for a Codex seat, and a seat without `agy` on `PATH` falls back the same way. Unlike a Codex seat, a runner's shell commands are not sandboxed, so name its output location in the prompt and tell it to write nowhere else.
 
 ## Models
 
