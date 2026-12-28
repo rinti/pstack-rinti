@@ -2,6 +2,14 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. A pull request adds a `changes/<slug>.md` fragment instead of editing it, and `bun tools/release.mjs fold` writes the fragments into the next entry. The Cursor-to-Claude rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 0.1.78 - sync to upstream 515153c (v0.15.51): upstream pin only
+
+Nothing changes for users in this release. Skill text, hooks, and installers are the same as in 0.1.77.
+
+This release merges nothing from pstack-claude. He has no commit after `7a08148`, his release 1.0.3, which 0.1.77 merged.
+
+The upstream pin moves from `3f7f415` to `515153c`, still v0.15.51. The range has 5 commits, and none touches `pstack/`, `cursor-team-kit/`, `thermos/`, or `harness/`. `21f6d6e` adds 79 hosted MCP plugins under `third_party/` and `c849c7f` adds 4 more, all 83 listed in upstream's marketplace manifest and root `README.md`. `c849c7f` and `4d97835` also update the Engine plugin's logo, and `5c659cc` and `515153c` are the merges. No component of this port carries any of those files. Measured with `bun tools/sync.mjs pstack 515153c`: 540 files unchanged, 65 forked and untouched, 38 excluded, 187 port-only, and nothing updated, merged, or conflicted. No denylist token was hit, and the sync needed no substitution rule or `tools/forks.json` change. This fork's own forks are untouched. The upstream pin in `docs/reference.md` and the upstream Claude Code install link in `README.md` now name `515153c`.
+
 ## 0.1.77 - merge pstack-claude 7a08148 (1.0.3), upstream still at 3f7f415 (v0.15.51): specific models for Antigravity subagents
 
 Users get these changes from pstack-claude. They are for sessions that run in Antigravity (`agy`):
