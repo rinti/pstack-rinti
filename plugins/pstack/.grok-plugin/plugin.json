@@ -1,6 +1,6 @@
 {
   "name": "pstack",
-  "version": "0.1.81",
+  "version": "0.1.82",
   "description": "pstack workflows and skills for Grok Build",
   "skills": [
     "./skills",

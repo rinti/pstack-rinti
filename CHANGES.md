@@ -2,6 +2,30 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. A pull request adds a `changes/<slug>.md` fragment instead of editing it, and `bun tools/release.mjs fold` writes the fragments into the next entry. The Cursor-to-Claude rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 0.1.82 - merge pstack-claude e2d6fe8 (3 unreleased changes), upstream still at 6806285 (v0.15.51): pigo support
+
+Users get one change from pstack-claude. pstack now supports [pigo](https://github.com/smallnest/pigo) 0.5.44 or later on macOS and Linux:
+
+- `node installer/bin/open-pstack.mjs --only pigo`, run from a clone of this fork, sets it up. It links the skills into `~/.agents/skills/`, or into `$PIGO_SKILLS_DIR` when that is an absolute path. It also installs a pigo plugin at `$PIGO_HOME/plugins/pstack.mjs` and adds a `UserPromptSubmit` hook to `config.json` in the same folder, `~/.pigo` by default. A second run replaces only pstack's own hook.
+- The installer sets pigo up only when you pick it by id or number, or answer `a` for all. Codex and OpenCode also read `~/.agents/skills/` and would load each skill twice. On Windows the installer refuses pigo, because pigo loads neither linked skills nor plugins there.
+- The plugin adds the `skill`, `todo_write`, and `ask_user_question` tools. `ask_user_question` opens a dialog in an interactive session. In a headless run it returns an error, and the agent asks in its reply instead.
+- The hook puts the poteto-mode instruction in each prompt. `session hook: off` in the model sheet or `PSTACK_SESSION_HOOK=off` turns it off. The hook does not load the sheet's role lines, so the agent reads those itself.
+- The [pigo mapping](plugins/pstack/skills/poteto-mode/references/pigo-tools.md) translates Claude Code's tools, subagents, session history, and model settings. It also says what pigo lacks: project skill folders, a wake-up after the turn ends, and a way to ask questions in headless runs.
+
+pstack-claude checked the links, plugin tools, and hook on pigo 0.5.44 for Linux against a loopback provider. Nobody has checked a playbook run on a real model. On other runtimes, ten skills gain one line or phrase that names pigo, and nothing else changes.
+
+For contributors: the Pi copy that the tests install uses `ws` 8.23.4, which fixes GHSA-25qv-j4h4-x525, GHSA-8862-65x6-997w, GHSA-rx28-c24h-x234, and GHSA-w7p6-25gg-jppr. No shipped file uses that copy. A pull request that changes `plugins/pstack/` now gets an advisory scan by NVIDIA SkillEvaluator, which reports only the findings that the change adds and never fails the pull request. [CONTRIBUTING.md](CONTRIBUTING.md) says how to read them.
+
+This release merges pstack-claude through `e2d6fe8`, three commits after his release 1.0.4. He has not released them yet.
+
+- `acaf8f0` Override ws to 8.23.4 in the Pi test copy for four advisories (#809), taken whole.
+- `7451384` Add pigo runtime support (#808), by @smallnest, taken whole except for the install command in `README.md`. His section runs `npx open-pstack`, which installs pstack-claude, so this fork's section runs the installer from a clone. `tests/installer.test.mjs` checks this fork's commands.
+- `e2d6fe8` Report new SkillEvaluator findings on pull requests as advice (#810), taken whole.
+
+The merge conflicted in two files. `README.md` keeps this fork's text about updating from a clone and adds pigo to its list of harnesses. `installer/package.json` keeps this fork's version number and takes his description, which adds Freehand and pigo. His commits do not touch `tools/substitutions.json`, `tools/forks.json`, or `tools/upstream.json`, and his pin is still `b87eb86`, older than this fork's, so this fork's pin stood.
+
+The upstream pin stays at `6806285` (v0.15.51), the newest upstream commit. Measured with `bun tools/sync.mjs pstack 6806285 --dry-run`: 540 files unchanged, 65 forked and untouched, 38 excluded, 191 port-only, and nothing updated, merged, or conflicted. This run added no substitution rule and changed no `tools/forks.json` entry. This fork's own forks are untouched.
+
 ## 0.1.81 - sync to upstream 6806285 (v0.15.51): upstream pin only
 
 Nothing changes for users in this release. Skill text, hooks, and installers are the same as in 0.1.80.
