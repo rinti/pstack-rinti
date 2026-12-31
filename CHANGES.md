@@ -2,6 +2,14 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. A pull request adds a `changes/<slug>.md` fragment instead of editing it, and `bun tools/release.mjs fold` writes the fragments into the next entry. The Cursor-to-Claude rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 0.1.81 - sync to upstream 6806285 (v0.15.51): upstream pin only
+
+Nothing changes for users in this release. Skill text, hooks, and installers are the same as in 0.1.80.
+
+This release merges nothing from pstack-claude. He has no commit after `eeeed4a`, his release 1.0.4, which 0.1.80 merged.
+
+The upstream pin moves from `af458a9` to `6806285`, still v0.15.51. The range has 9 commits, and none touches `pstack/`, `cursor-team-kit/`, `thermos/`, or `harness/`. `d6b119a` adds 20 hosted MCP plugins under `third_party/` and updates 10 listings. `f28f697`, `9a593b0`, `0cf0cdd`, `92fd864`, `bd4ae17`, and `caf73b7` add 10 more plugins. All 30 are listed in upstream's marketplace manifest and root `README.md`. `b1454d6` updates four listings, and `6806285` is the merge. No component of this port carries any of those files. Measured with `bun tools/sync.mjs pstack 6806285`: 540 files unchanged, 65 forked and untouched, 38 excluded, 187 port-only, and nothing updated, merged, or conflicted. No denylist token was hit, and the sync needed no substitution rule or `tools/forks.json` change. This fork's own forks are untouched. The upstream pin in `docs/reference.md` and the upstream Claude Code install link in `README.md` now name `6806285`.
+
 ## 0.1.80 - merge pstack-claude eeeed4a (1.0.4) and sync to upstream af458a9 (v0.15.51): Grok Build and OpenCode read their own session history
 
 Users get these changes from pstack-claude. All but the last are for sessions that run in Grok Build or OpenCode 2:
