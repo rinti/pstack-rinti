@@ -97,6 +97,7 @@ If you touched `plugins/pstack/opencode/`, `plugins/pstack/hooks/session-start-o
 node tools/runtime-schema-probe.mjs grok ~/.grok/bin/grok > /tmp/grok.json && mv /tmp/grok.json tools/runtime-schemas/grok.json
 node tools/runtime-schema-probe.mjs codex "$(command -v codex)" > /tmp/codex.json && mv /tmp/codex.json tools/runtime-schemas/codex.json
 node tools/runtime-schema-probe.mjs freehand "$(command -v freehand)" > /tmp/freehand.json && mv /tmp/freehand.json tools/runtime-schemas/freehand.json
+node tools/runtime-schema-probe.mjs pigo "$(command -v pigo)" > /tmp/pigo.json && mv /tmp/pigo.json tools/runtime-schemas/pigo.json
 node tools/runtime-schema-probe.mjs opencode "$(command -v opencode)" > /tmp/opencode.json && mv /tmp/opencode.json tools/runtime-schemas/opencode.json
 ```
 
@@ -161,6 +162,8 @@ uvx zizmor@1.33.1 --persona pedantic --min-severity low --collect default -- .
 - **A Markdown correctness error.** Reversed link syntax, an empty link target, a missing image alt, a fragment link to a heading that is not there, or an undefined or unused reference definition. The rule set is deliberately correctness-only and lives in `.markdownlint-cli2.jsonc`. Run `npx --yes markdownlint-cli2@0.18.1 '**/*.md'`.
 - **A broken relative link in any Markdown file.** The link job resolves file and fragment targets offline and never touches a remote URL, so external link rot cannot fail your PR. Run `lychee --offline --include-fragments --exclude-path node_modules --exclude-path .git '**/*.md'`.
 - **A plugin-scanner score below 75.** The `HOL Plugin Scanner` job runs HOL's `plugin-scanner`, the check the [awesome-ai-plugins](https://github.com/hashgraph-online/awesome-ai-plugins) catalog runs before it lists a plugin, and fails when the score drops below 75. A finding alone does not fail the job. A missing `plugins/pstack/LICENSE` and a long placeholder `api_key` in a test each cost points before [#427](https://github.com/michael-denyer/pstack-claude/pull/427).
+
+No finding from the `SkillEvaluator (advisory)` job fails your PR. When you change `plugins/pstack/`, it runs [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator)'s static checks and security scan on the base and on your change, and reports the findings that only your change has. An old finding counts as new when you edit its line, add an identical line, or rename its file. A file that the scanners could not read in full is reported too. The job annotates the first 10 findings of medium severity or above and lists the first 50 in its summary. Many of its rules match ordinary text, such as `return prompt` in a script or a `git push --force` that a skill warns about, so judge each finding and do not reword upstream text to silence one. The full reports are in the run's `skill-evaluator-reports` artifact.
 
 ## Dependency updates
 
